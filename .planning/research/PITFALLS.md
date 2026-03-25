@@ -98,7 +98,7 @@ The Object Folder Definition JSON includes system objects alongside custom objec
 - System object relationships silently return wrong data
 
 **Phase to address:**
-Phase 1 (Parser + Generators). The IR must capture this distinction from the start. Tests for the TCS reference project must cover the User (system) object.
+Phase 1 (Parser + Generators). The IR must capture this distinction from the start. Tests for the object folder fixture must cover the User (system) object.
 
 ---
 
@@ -135,7 +135,7 @@ The generated code looks correct but fails `tsc --noEmit` due to: circular impor
 The generator author tests output by visual inspection or by running it, not by running the TypeScript compiler against it. ESM requires `.js` extensions on relative imports (even for `.ts` source files when `moduleResolution: "NodeNext"` is used), which is easy to forget. Liferay field names or relationship names can collide with TypeScript reserved words (`type`, `class`, `default`). Circular dependencies arise when Entity A references Entity B and vice versa through relationships.
 
 **How to avoid:**
-- The CI pipeline must include a step that: (1) generates the SDK from the TCS fixture, (2) runs `tsc --noEmit --strict` on the output. This is non-negotiable -- it is the single most important test.
+- The CI pipeline must include a step that: (1) generates the SDK from the object folder fixture, (2) runs `tsc --noEmit --strict` on the output. This is non-negotiable -- it is the single most important test.
 - Use `import type` for all entity type cross-references to break circular dependency chains. Type-only imports are erased at compile time and do not create circular module loading.
 - Generate `.js` extensions on all relative imports unconditionally (ESM requirement).
 - Maintain a reserved word blocklist. If a generated identifier collides, append a suffix (e.g., `type` becomes `typeValue`).
@@ -189,7 +189,7 @@ The scope distinction (`site` vs `company`) is a property on the object definiti
 - The IR must store `scope: 'site' | 'company'` per object.
 - The SDK config takes a global `siteId`. Each repository internally decides whether to include it in the URL based on its object's scope.
 - Generate a repository constructor or configuration that makes scope handling invisible to the end user -- they never need to think about which objects are site-scoped.
-- Test both a site-scoped and company-scoped object in the integration test against the TCS fixture.
+- Test both a site-scoped and company-scoped object in the integration test against the object folder fixture.
 
 **Warning signs:**
 - All generated repository URLs include/exclude siteId uniformly
@@ -280,9 +280,9 @@ Phase 1 (Repository generation). Scope handling is part of the core URL construc
 | Leaky IR abstraction | Phase 1 (Parser/IR) | No generator file imports from parser module; generator tests use only IR types |
 | Non-deterministic output | Phase 1 (IR + Generator) | CI step: generate twice, diff output, fail on any difference |
 | String template spaghetti | Phase 1 (Generator architecture) | No generator function exceeds 50 lines; each builder function has its own unit test |
-| System vs custom object asymmetry | Phase 1 (Parser + Repository gen) | TCS fixture tests cover User (system) object CRUD and relationship navigation |
+| System vs custom object asymmetry | Phase 1 (Parser + Repository gen) | Object folder fixture tests cover User (system) object CRUD and relationship navigation |
 | Picklist matching fragility | Phase 1 (Parser) | Test with mismatched picklist JSON; verify warnings are emitted |
-| Generated code fails to compile | Phase 1 (CI/Testing) | CI runs `tsc --noEmit --strict` on generated output from TCS fixture |
+| Generated code fails to compile | Phase 1 (CI/Testing) | CI runs `tsc --noEmit --strict` on generated output from the object folder fixture |
 | Create/Update/Entity type confusion | Phase 1 (Type generation) | CreateInput omits system fields; UpdateInput has all fields optional; compile test validates |
 | Scope-unaware URLs | Phase 1 (Repository generation) | Integration test verifies URL construction for both site-scoped and company-scoped objects |
 | Formatting inconsistency (debt) | Phase 1 or 2 | Generated code passes Prettier with default config; no whitespace diffs on re-generation |

@@ -132,7 +132,7 @@ Minimum viable product -- what's needed to validate the core value proposition o
 - [ ] **LiferayAPIError** -- Structured error type with status, message, context.
 - [ ] **LiferayObjectManager** -- Single entry point with typed repository properties.
 - [ ] **CLI generate command** -- --input, --output, --lang, --picklists, --types-only flags.
-- [ ] **Unit tests** -- Parser tests with real TCS fixture, generator output validation.
+- [ ] **Unit tests** -- Parser tests with a real object folder fixture, generator output validation.
 
 ### Add After Validation (v1.x)
 

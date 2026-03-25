@@ -47,7 +47,7 @@ Research against Prisma, Supabase, Speakeasy, Stainless, OpenAPI Generator, Fern
 - Input validation with structured error messages (fail clearly, never silently)
 - CLI generate command: `--input`, `--output`, `--lang`, `--picklists`, `--types-only`
 - System object repositories (User alongside custom objects)
-- Unit tests with TCS reference fixture; `tsc --noEmit --strict` on generated output in CI
+- Unit tests with a real object folder fixture; `tsc --noEmit --strict` on generated output in CI
 
 **Should have (competitive advantage) — P2 after core validation:**
 - CLI inspect command (schema visualization using parser + IR only, no generators needed)
@@ -98,11 +98,11 @@ All 8 identified pitfalls must be addressed in Phase 1. The recovery costs for g
 
 2. **Non-deterministic output** — Same input produces different output order across runs, causing noisy git diffs and flaky snapshots. (OpenAPI Generator shipped `SORT_MODEL_PROPERTIES` in v7.20.0 after years of complaints.) Prevention: sort all collections explicitly in IR construction (fields alphabetically, relationships by name, objects by name). CI: generate twice, diff output, fail on any difference.
 
-3. **Generated code fails to compile** — Missing `.js` ESM extensions, circular imports between entity types and repositories, reserved word collisions in generated identifiers. Prevention: CI runs `tsc --noEmit --strict` on TCS fixture output from day one. Use `import type` for all entity cross-references. Generate `.js` extensions unconditionally. Maintain a reserved word blocklist.
+3. **Generated code fails to compile** — Missing `.js` ESM extensions, circular imports between entity types and repositories, reserved word collisions in generated identifiers. Prevention: CI runs `tsc --noEmit --strict` on generated output from the object folder fixture from day one. Use `import type` for all entity cross-references. Generate `.js` extensions unconditionally. Maintain a reserved word blocklist.
 
 4. **Single type instead of three-type pattern** — Reusing one Entity type for create/update/patch; `Partial<Entity>` for patch breaks create validation. Prevention: generate Entity (full response, system fields included), CreateInput (required fields mandatory, system fields omitted), UpdateInput (all fields optional for PATCH semantics) from the first generated entity.
 
-5. **System vs custom object asymmetry** — System objects (User) have different REST paths than custom objects. Prevention: IR stores `kind: 'custom' | 'system'` and `restContextPath` as-is from JSON. Never derive URLs from naming conventions. Test TCS User (system) object explicitly.
+5. **System vs custom object asymmetry** — System objects (User) have different REST paths than custom objects. Prevention: IR stores `kind: 'custom' | 'system'` and `restContextPath` as-is from JSON. Never derive URLs from naming conventions. Test the system object path explicitly in the fixture data.
 
 6. **Scope-unaware URL construction** — Site-scoped objects need `siteId` in URL; company-scoped do not. Uniform treatment causes runtime 404s. Prevention: IR stores `scope: 'site' | 'company'` per object. Repository internally decides URL pattern — invisible to SDK users.
 
@@ -118,7 +118,7 @@ The architecture creates a natural phase structure with clear dependency orderin
 
 **Rationale:** The IR schema is the highest-leverage architectural decision — both parser and all generators depend on it. All 8 critical pitfalls must be prevented here. The emitter-per-concern pattern and FileMap architecture must be established before the first generator function. Getting this right means Phase 2, 3, and 4 are incremental additions; getting it wrong means rewriting generators.
 
-**Delivers:** A complete end-to-end generation pipeline for TypeScript. Running `npx liferay-sdk generate` produces Entity/CreateInput/UpdateInput types, CRUD repositories with relationship methods, QueryBuilder, HttpClient config, and LiferayObjectManager. The TCS reference fixture generates code that compiles with `tsc --noEmit --strict`.
+**Delivers:** A complete end-to-end generation pipeline for TypeScript. Running `npx liferay-sdk generate` produces Entity/CreateInput/UpdateInput types, CRUD repositories with relationship methods, QueryBuilder, HttpClient config, and LiferayObjectManager. The object folder fixture generates code that compiles with `tsc --noEmit --strict`.
 
 **Addresses (all P1 features from FEATURES.md):**
 - Parser + IR + Input Validation
@@ -133,7 +133,7 @@ The architecture creates a natural phase structure with clear dependency orderin
 - Structured Error Handling (LiferayAPIError)
 - CLI generate command with all flags
 - System Object repositories
-- Unit tests (parser + generator) with TCS fixture; CI compiles generated output
+- Unit tests (parser + generator) with an object folder fixture; CI compiles generated output
 
 **Must prevent (from PITFALLS.md):**
 - Leaky IR: parser resolves all Liferay conventions; no generator imports from parser
@@ -229,7 +229,7 @@ The architecture creates a natural phase structure with clear dependency orderin
 
 - **tsdown 0.x stability:** Monitor tsdown releases. If a breaking change occurs during development, fall back to `tsc` with `"module": "NodeNext"`. This is a known risk with a documented mitigation.
 - **Liferay OData filter syntax deviations:** Liferay's OData subset differs from the full spec (e.g., `contains` instead of `substringof`). The QueryBuilder's filter DSL must be validated against a real Liferay DXP instance during Phase 1, not just the OData spec.
-- **ManyToMany relationships:** Not present in the current TCS fixture JSON. The architecture assumes bidirectional one-to-many. If ManyToMany relationships exist in real Object Folder exports, the IR relationship model may need extension. Validate during Phase 1 by checking the full TCS project data.
+- **ManyToMany relationships:** Not present in the current object folder fixture JSON. The architecture assumes bidirectional one-to-many. If ManyToMany relationships exist in real Object Folder exports, the IR relationship model may need extension. Validate during Phase 1 by checking broader export samples.
 - **TypeScript 6.0 ecosystem readiness:** TS 6.0 released 2026-03-23. Monitor Vitest, tsdown, and Zod compatibility over the next 1-2 months. Plan an upgrade milestone after the ecosystem validates.
 - **Liferay DXP version compatibility:** The Object Folder Definition JSON format may differ between DXP 7.4, 2024.Q1, and 2025.Q1. The parser's Zod schemas should be validated against exports from multiple DXP versions. Document supported versions explicitly in v1.
 

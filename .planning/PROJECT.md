@@ -34,7 +34,7 @@ An SDK Generator that consumes Liferay's Object Folder Definition JSON and gener
 - [ ] CLI: `inspect` command (visualize objects, fields, relationships from JSON)
 - [ ] CLI: support liferay-sdk.config.json with targets[] for multi-target generation
 - [ ] CLI: objectFilter (include/exclude) per target
-- [ ] Unit tests for parser (with real TCS JSON fixture)
+- [ ] Unit tests for parser (with a real object folder JSON fixture)
 - [ ] Unit tests for TypeScript generator (validate output correctness)
 - [ ] Integration validation: generated SDK compiles and works against real Liferay project
 
@@ -55,7 +55,7 @@ An SDK Generator that consumes Liferay's Object Folder Definition JSON and gener
 
 - **Domain**: Liferay DXP custom Object development. Objects function as database tables exposed via Headless API. The SDK eliminates repeated boilerplate across frontend (React/Next.js) and backend (Node.js) layers.
 - **Target users**: Development team building on Liferay DXP. The SDK will be published as a public npm package for the broader Liferay community.
-- **Reference project**: TCS (Therapy Connection Service) — 11 objects (1 system + 10 custom), all oneToMany relationships. Real JSON fixtures available for testing.
+- **Reference data**: A representative object folder export with custom and system objects, one-to-many relationships, and optional picklists available for testing.
 - **Inspiration**: Prisma (DX, `prisma generate`), Supabase Client (`.from("table").select().eq()` pattern), OpenAPI Generator (multi-language).
 - **FK field extraction**: From `objectFields` with businessType `Relationship`. Each field includes:
   - ID field name (e.g., `r_referrerReferral_c_referrerId`)
