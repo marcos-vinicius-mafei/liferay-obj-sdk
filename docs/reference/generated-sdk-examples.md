@@ -169,8 +169,8 @@ Design intent:
 ## Bidirectional Relationships
 
 ```ts
-const referrals = await manager.referrer.getReferrals(referrerId);
-const contractReferrals = await manager.contract.getReferrals(contractId);
+const referrals = await manager.referrer.listReferrals(referrerId);
+const contractReferrals = await manager.contract.listReferrals(contractId);
 
 const referrer = await manager.referral.getReferrer(referralId);
 const contract = await manager.referral.getContract(referralId);
@@ -181,6 +181,12 @@ Design intent:
 - parent repositories expose child collection helpers
 - child repositories expose parent lookup helpers
 - relationship methods can also accept query options where relevant
+
+Under the hood:
+- `manager.referrer.listReferrals(referrerId, query?)` should call the `Referral` list endpoint and inject the relationship filter for the referrer id
+- this keeps the child-side list capabilities available, including pagination, sort, fields, nestedFields, search, and `.raw()`
+- `manager.referral.getReferrer(referralId)` should first load the referral, read its FK to the referrer, and then load the referrer
+- if the SDK already has a hydrated `Referral` entity in hand, a helper overload may resolve the parent in a single request using the FK already present on the entity
 
 ## Java Preview
 

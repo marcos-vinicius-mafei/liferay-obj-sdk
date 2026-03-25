@@ -80,15 +80,17 @@ An SDK Generator that consumes Liferay's Object Folder Definition JSON and gener
 
 | Decision | Rationale | Outcome |
 |----------|-----------|---------|
-| IR intermediária entre Parser e Generators | Desacopla formato Liferay dos generators, facilita novos targets | — Pending |
-| System objects geram repository se aparecem no Object Folder JSON | User tem 8 relationships — precisa de navegação bidirecional funcional | — Pending |
-| siteId global na config, aplicado por repo baseado no scope | Simplifica a API — dev não precisa saber scope de cada object | — Pending |
-| FK extraction via objectFields (não objectRelationships) | objectFields contém o nome real do campo FK + ERC + parent name | — Pending |
-| Child→parent: lê FK do entity child, chama getById no parent | 1 call quando já tem o child, 2 calls quando passa só o ID | — Pending |
-| ESM puro, sem dual package | Moderno, tree-shakeable, alinhado com ecossistema 2025+ | — Pending |
-| PicklistValue<K> como tipo próprio (não string) | Liferay retorna objeto {key, name, name_i18n}, não string | — Pending |
-| HttpClient como interface injetável com createFetchClient default | Dev pode usar fetch, axios, undici — SDK não impõe | — Pending |
-| QueryBuilder typed-first com `.raw()` centralizado | Mantém autocomplete e segurança no caminho comum sem bloquear casos avançados do OData/Liferay | — Pending |
+| Intermediate IR between Parser and Generators | Decouples the Liferay format from generators and makes future targets easier to add | — Pending |
+| System objects generate repositories when they appear in the Object Folder JSON | The user has 8 relationships and needs bidirectional navigation to remain functional across them | — Pending |
+| Global `siteId` in config, applied per repository based on scope | Simplifies the API so users do not need to know each object's scope | — Pending |
+| FK extraction via `objectFields` instead of `objectRelationships` | `objectFields` contains the real FK field name plus ERC and parent metadata | — Pending |
+| Child→parent reads the FK from the child entity, then calls `getById` on the parent | 1 call when the child is already loaded, 2 calls when starting from only child id or ERC | — Pending |
+| Parent→children always uses the child listing endpoint with an injected filter | The child collection endpoint supports richer query params (`filter`, `sort`, `fields`, `nestedFields`) and preserves QueryBuilder flexibility | — Pending |
+| Relationship naming uses `list$Children()` on the parent and `get$Parent()` on the child | Better matches the real runtime semantics: the parent lists a collection, while the child resolves a single entity | — Pending |
+| Pure ESM, no dual package | Modern, tree-shakeable, and aligned with the 2025+ ecosystem | — Pending |
+| `PicklistValue<K>` as a first-class type instead of plain string | Liferay returns an object shape `{key, name, name_i18n}`, not a raw string | — Pending |
+| Injectable `HttpClient` interface with `createFetchClient` as the default | Users can use fetch, axios, or undici without the SDK imposing one runtime | — Pending |
+| Typed-first QueryBuilder with centralized `.raw()` escape hatch | Preserves autocomplete and safety for the common path without blocking advanced OData/Liferay cases | — Pending |
 
 ## Evolution
 

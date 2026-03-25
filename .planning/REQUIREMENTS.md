@@ -43,6 +43,15 @@ Requirements for initial release. Each maps to roadmap phases.
 - [ ] **REPO-10**: Generate repositories for system objects appearing in Object Folder JSON with correct REST paths
 - [ ] **REPO-11**: Apply siteId from global config per repository based on object scope (site vs company)
 
+**Repository relationship contract:**
+- Parent→children methods should call the child collection endpoint and inject the relationship filter under the hood, instead of calling a parent-specific nested endpoint.
+- Parent→children should preserve child-list flexibility, meaning relationship methods can still compose with pagination, sorting, field projection, nested fields, search, and raw query params where supported.
+- Parent→children naming should use `list$Children(...)`, not `get$Children(...)`, to reflect that the generated helper is still a collection listing under the hood.
+- Child→parent should resolve through the child FK metadata in the IR and then call the parent repository lookup API.
+- Child→parent naming should use `get$Parent(...)`, reflecting that the helper resolves a single related entity.
+- Child→parent is a one-request path only when the child entity is already in memory with its FK populated; when the caller starts from a child id or ERC, the generated method should perform two requests: first load the child, then load the parent.
+- Generated docs/JSDoc should make the one-request vs two-request behavior explicit on child→parent helpers.
+
 ### Query Builder
 
 - [ ] **QUERY-01**: Generate fluent QueryBuilder with a typed `filter()` API for common cases
