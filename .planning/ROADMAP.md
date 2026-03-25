@@ -56,7 +56,7 @@ This milestone turns the researched architecture into a publishable TypeScript S
 **Depends on**: Phase 3
 **Requirements**: [QUERY-01, QUERY-02, QUERY-03, QUERY-04, QUERY-05, QUERY-06, QUERY-07, QUERY-08, QUERY-09, RT-01, RT-02, RT-03, RT-04, RT-05]
 **Success Criteria** (what must be TRUE):
-  1. Generated QueryBuilder supports filtering, sorting, projection, pagination, nested fields, search, aggregations, and raw parameter overrides.
+  1. Generated QueryBuilder provides typed filtering, sorting, projection, pagination, nested-field, search, and aggregation APIs, while still allowing raw parameter overrides through `.raw()`, with documented merge precedence when both surfaces target the same param.
   2. Generated runtime includes SDKConfig, injectable HttpClient, createFetchClient(), and LiferayAPIError with request context.
   3. LiferayObjectManager exposes typed repository properties and shares the same runtime and query primitives across all objects.
   4. A generated SDK can be consumed as a coherent end-to-end client surface without manual patching.

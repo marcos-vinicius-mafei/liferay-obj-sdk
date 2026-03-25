@@ -86,12 +86,34 @@ import { query } from "./generated";
 
 const activeReferrals = await manager.referral.list(
   query()
-    .filter("referralStatus eq 'approved'")
+    .filter((f) =>
+      f.and(
+        f.eq("referralStatus", "approved"),
+        f.contains("youngPersonGivenName", "Maria"),
+      ),
+    )
     .fields("youngPersonGivenName", "youngPersonFamilyName", "referralStatus")
-    .sort("dateCreated:desc")
+    .sort("dateCreated", "desc")
+    .nestedFields("referrerReferral")
     .page(1, 50)
 );
 ```
+
+## Multiple Sort
+
+```ts
+const referrals = await manager.referral.list(
+  query()
+    .sort("referralStatus", "asc")
+    .sort("dateCreated", "desc")
+    .sort("id", "asc"),
+);
+```
+
+Design intent:
+- repeated `sort()` calls append clauses in declaration order
+- the generated query should map to Liferay's multi-sort syntax
+- `.raw({ sort: "..." })` remains available for edge cases not covered by the typed API
 
 Expected methods:
 - `filter()`
@@ -110,11 +132,11 @@ Expected methods:
 let q = query().page(1, 20);
 
 if (statusFilter) {
-  q = q.filter(`referralStatus eq '${statusFilter}'`);
+  q = q.filter((f) => f.eq("referralStatus", statusFilter));
 }
 
 if (sortBy) {
-  q = q.sort(sortBy);
+  q = q.raw({ sort: sortBy });
 }
 
 const results = await manager.referral.list(q);
@@ -124,6 +146,25 @@ Design intent:
 - no special conditional API is needed
 - the builder remains idiomatic and chainable
 - undefined params can still be merged through `.raw()`
+
+## Raw Escape Hatch
+
+```ts
+const results = await manager.referral.list(
+  query()
+    .fields("id", "referralStatus")
+    .raw({
+      filter: "contains(youngPersonGivenName,'Maria') and referralStatus eq 'approved'",
+      sort: "dateCreated:desc",
+      nestedFields: "referrerReferral",
+    }),
+);
+```
+
+Design intent:
+- typed methods are the default path
+- `.raw()` is the single escape hatch for unsupported query expressions
+- when `.raw()` provides the same param as a typed method, the `.raw()` value wins for that param
 
 ## Bidirectional Relationships
 

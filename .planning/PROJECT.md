@@ -25,7 +25,7 @@ An SDK Generator that consumes Liferay's Object Folder Definition JSON and gener
 - [ ] Generate Repository classes with CRUD methods (list, getById, getByERC, create, put, patch, delete, deleteByERC)
 - [ ] Generate bidirectional relationship methods (parent→children via filter, child→parent via FK + getById)
 - [ ] Generate repositories for system objects that appear in the Object Folder JSON (e.g., User with its specific REST path)
-- [ ] Generate fluent QueryBuilder (filter, sort, fields, page, nestedFields, nestedFieldsDepth, search, aggregationTerms, .raw())
+- [ ] Generate fluent QueryBuilder with typed methods for filter, sort, fields, page, nestedFields, nestedFieldsDepth, search, and aggregationTerms, plus a `.raw()` escape hatch for direct string/query-param injection
 - [ ] Generate SDKConfig, createFetchClient() (fetch-based, universal Node 18+ / browser), LiferayAPIError
 - [ ] Generate LiferayObjectManager as single entry point with typed repository properties
 - [ ] Generate typesOnly mode (only types/ directory, no repositories/manager/config)
@@ -64,6 +64,7 @@ An SDK Generator that consumes Liferay's Object Folder Definition JSON and gener
   - nestedFields use the pure relationship name (e.g., `referrerReferral`)
 - **Architecture**: 3-layer pipeline — Parser (reads JSON) → IR Schema (normalized model) → Generator (emits code). Generators never see raw JSON.
 - **Runtime**: Universal — Node.js 18+ and browser. ESM pure module.
+- **QueryBuilder contract**: Typed-first API for common query composition (`filter`, `sort`, `fields`, `nestedFields`, etc.) with a single `.raw()` escape hatch for direct Liferay query parameter injection when the typed surface is insufficient.
 
 ## Constraints
 
@@ -87,6 +88,7 @@ An SDK Generator that consumes Liferay's Object Folder Definition JSON and gener
 | ESM puro, sem dual package | Moderno, tree-shakeable, alinhado com ecossistema 2025+ | — Pending |
 | PicklistValue<K> como tipo próprio (não string) | Liferay retorna objeto {key, name, name_i18n}, não string | — Pending |
 | HttpClient como interface injetável com createFetchClient default | Dev pode usar fetch, axios, undici — SDK não impõe | — Pending |
+| QueryBuilder typed-first com `.raw()` centralizado | Mantém autocomplete e segurança no caminho comum sem bloquear casos avançados do OData/Liferay | — Pending |
 
 ## Evolution
 

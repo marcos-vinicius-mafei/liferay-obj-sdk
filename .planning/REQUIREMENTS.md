@@ -45,15 +45,25 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Query Builder
 
-- [ ] **QUERY-01**: Generate fluent QueryBuilder with filter() method
-- [ ] **QUERY-02**: Generate sort() method for ordering results
-- [ ] **QUERY-03**: Generate fields() method for field selection
+- [ ] **QUERY-01**: Generate fluent QueryBuilder with a typed `filter()` API for common cases
+- [ ] **QUERY-02**: Generate a typed `sort()` method for ordering results
+- [ ] **QUERY-03**: Generate a typed `fields()` method for field selection
 - [ ] **QUERY-04**: Generate page(page, pageSize) method for pagination
-- [ ] **QUERY-05**: Generate nestedFields() and nestedFieldsDepth() methods
+- [ ] **QUERY-05**: Generate typed `nestedFields()` and `nestedFieldsDepth()` methods
 - [ ] **QUERY-06**: Generate search() method for keyword search
 - [ ] **QUERY-07**: Generate aggregationTerms() method for aggregations
-- [ ] **QUERY-08**: Generate .raw() method for dynamic params merge
+- [ ] **QUERY-08**: Generate `.raw()` as an explicit escape hatch for dynamic params merge, including raw string values for query params such as `filter`, `sort`, `fields`, and `nestedFields`
 - [ ] **QUERY-09**: QueryBuilder works with both list() and relationship methods
+
+**QueryBuilder API contract:**
+- Typed methods are the default path for the common case; `.raw()` is the explicit escape hatch for unsupported or highly dynamic Liferay/OData expressions.
+- `filter()` should prefer a callback/builder DSL shape for type-safe composition rather than a raw string overload on the primary method.
+- `sort()` should accept typed field references plus direction, instead of requiring the user to hand-build `field:direction` strings.
+- `sort()` should support multiple sort clauses through repeated calls and/or a multi-clause input shape, emitting Liferay-compatible ordering in declaration order.
+- `fields()` should accept variadic typed field names.
+- `nestedFields()` should accept variadic typed relationship names.
+- `.raw()` should accept a partial query-param object and allow raw string values for any supported Liferay query param.
+- Precedence rule: when the same query param is set by typed methods and `.raw()`, the explicit `.raw()` value wins for that param, while all other typed params remain intact.
 
 ### Runtime & Manager
 
