@@ -97,7 +97,7 @@ src/
 │   │
 │   ├── typescript/
 │   │   ├── index.ts           # generateTypeScript(ir, opts) -> FileMap
-│   │   ├── type-emitter.ts    # Entity, CreateInput, UpdateInput interfaces
+│   │   ├── type-emitter.ts    # Entity, CreateInput, PutInput interfaces
 │   │   ├── picklist-emitter.ts    # PicklistValue<K>, union key types
 │   │   ├── common-emitter.ts      # LiferayPage<T>, HttpClient, etc.
 │   │   ├── repository-emitter.ts  # Repository classes with CRUD + relationships

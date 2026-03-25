@@ -34,7 +34,7 @@ This milestone turns the researched architecture into a publishable TypeScript S
 **Depends on**: Phase 1
 **Requirements**: [TYPE-01, TYPE-02, TYPE-03, TYPE-04, TYPE-05, TYPE-06, TYPE-07, TYPE-08, TEST-03]
 **Success Criteria** (what must be TRUE):
-  1. Generated `types/` output includes Entity, CreateInput, and UpdateInput interfaces for every object with correct typing and optionality.
+  1. Generated `types/` output includes Entity, CreateInput, and PutInput interfaces for every object with correct typing and optionality.
   2. PicklistValue<K> and common SDK types are emitted with the correct fallback behavior and reusable exports.
   3. `--types-only` output emits only type artifacts while preserving valid JSDoc and barrel exports.
   4. Type generator tests catch regressions in emitted TypeScript structure and content.

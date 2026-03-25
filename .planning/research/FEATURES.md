@@ -14,8 +14,8 @@ Features users assume exist. Missing these = product feels incomplete or broken.
 
 | Feature | Why Expected | Complexity | Notes |
 |---------|--------------|------------|-------|
-| **Full type safety on all operations** | Every SDK generator (Prisma, Supabase, Speakeasy, Stainless) ships typed CRUD. Users expect autocomplete and compile-time errors for every method call, argument, and return value. Without this the generator has no reason to exist. | HIGH | Core value proposition. Entity types, CreateInput, UpdateInput, response wrappers. Already planned in PROJECT.md. |
-| **CRUD operations (list, get, create, update, delete)** | Universal across Prisma (.findMany, .create, .update, .delete), Supabase (.from().select(), .insert(), .update(), .delete()), and every OpenAPI-generated client. This is the bare minimum for a data SDK. | MEDIUM | Already planned. Include getById, getByERC, create, update, patch, delete, deleteByERC. |
+| **Full type safety on all operations** | Every SDK generator (Prisma, Supabase, Speakeasy, Stainless) ships typed CRUD. Users expect autocomplete and compile-time errors for every method call, argument, and return value. Without this the generator has no reason to exist. | HIGH | Core value proposition. Entity types, CreateInput, PutInput, response wrappers. Already planned in PROJECT.md. |
+| **CRUD operations (list, get, create, update, delete)** | Universal across Prisma (.findMany, .create, .update(), .delete()), Supabase (.from().select(), .insert(), .update(), .delete()), and every OpenAPI-generated client. This is the bare minimum for a data SDK. | MEDIUM | Already planned. Include getById, getByERC, create, put, patch, delete, deleteByERC. |
 | **Fluent query builder (filter, sort, pagination)** | Supabase's .eq().gt().order().range() and Prisma's where/orderBy/skip/take set the expectation. Developers refuse to hand-craft query strings. The builder must produce type-safe filter/sort expressions. | HIGH | Already planned. filter(), sort(), fields(), page(), search(), aggregationTerms(). Map to Liferay's headless API query params. |
 | **Relationship navigation** | Prisma's include/select for relations and Supabase's nested select with foreign table joins are expected. Users who model data with relationships need to traverse them without manual ID lookups. | HIGH | Already planned. Bidirectional: parent->children via filter, child->parent via FK + getById. nestedFields support. |
 | **Schema-driven generation (single source of truth)** | Every tool in this category (Prisma schema, OpenAPI spec, Supabase database introspection) starts from a single schema definition. "One schema in, typed SDK out" is the fundamental contract. | MEDIUM | Parser reads Object Folder Definition JSON. IR layer ensures generators never see raw Liferay JSON. |
@@ -68,7 +68,7 @@ Features that seem good but create significant problems for this specific projec
 [Input Validation]
     └──requires──> [Parser (JSON to IR)]
                        └──requires──> [IR Schema (normalized model)]
-                                          ├──requires──> [Type Generation (Entity, CreateInput, UpdateInput)]
+                                          ├──requires──> [Type Generation (Entity, CreateInput, PutInput)]
                                           │                  └──enhances──> [PicklistValue<K> union types]
                                           │
                                           ├──requires──> [Repository Generation (CRUD methods)]
@@ -120,10 +120,10 @@ Minimum viable product -- what's needed to validate the core value proposition o
 
 - [ ] **Parser + IR** -- Foundation. Everything else depends on this.
 - [ ] **Input validation** -- Fail clearly on bad JSON. Trust is built on clear errors.
-- [ ] **TypeScript type generation** -- Entity, CreateInput, UpdateInput per object. The minimum "types-only" value.
+- [ ] **TypeScript type generation** -- Entity, CreateInput, PutInput per object. The minimum "types-only" value.
 - [ ] **PicklistValue<K> types** -- With optional picklist JSON input. Falls back to string.
 - [ ] **Common types** -- LiferayPage<T>, LiferayQueryParams, HttpClient interface, SDKConfig.
-- [ ] **Repository generation with CRUD** -- list, getById, getByERC, create, update, patch, delete, deleteByERC.
+- [ ] **Repository generation with CRUD** -- list, getById, getByERC, create, put, patch, delete, deleteByERC.
 - [ ] **Relationship methods** -- Bidirectional navigation (parent->children, child->parent).
 - [ ] **System object repositories** -- When present in Object Folder JSON (e.g., User).
 - [ ] **QueryBuilder** -- filter, sort, fields, page, nestedFields, search, aggregationTerms, .raw().
@@ -148,7 +148,7 @@ Features to add once the core generation pipeline is proven correct against real
 
 Features to defer until the TypeScript generator is production-stable and user feedback guides priorities.
 
-- [ ] **Java generator** -- Phase 2 in PRD. Requires new generator implementation but IR is language-agnostic.
+- [ ] **Java generator** -- Planned for a future milestone after the TypeScript generator is stable. Requires new generator implementation but the IR is language-agnostic.
 - [ ] **Watch mode** -- Phase 3. Only if users demand faster feedback loops during development.
 - [ ] **Batch operations** -- Phase 3. Different API semantics, needs careful design.
 - [ ] **Runtime validation (opt-in)** -- Phase 3. Only if compile-time types prove insufficient.
@@ -197,7 +197,7 @@ Features to defer until the TypeScript generator is production-stable and user f
 | Feature | Prisma | Supabase Client | OpenAPI Generator | Speakeasy | Our Approach |
 |---------|--------|-----------------|-------------------|-----------|--------------|
 | Type safety | Full (generated from schema) | Full (generated from DB introspection) | Partial (varies by generator quality) | Full (with Zod runtime validation) | Full compile-time types from Object Folder JSON. No runtime validation overhead. |
-| CRUD operations | findMany, findUnique, create, update, delete, upsert | select, insert, update, delete, upsert | Generated per endpoint | Generated per endpoint | CRUD per repository: list, getById, getByERC, create, update, patch, delete, deleteByERC |
+| CRUD operations | findMany, findUnique, create, update, delete, upsert | select, insert, update, delete, upsert | Generated per endpoint | Generated per endpoint | CRUD per repository: list, getById, getByERC, create, put, patch, delete, deleteByERC |
 | Query builder | where, orderBy, select, include, skip, take | .eq(), .gt(), .order(), .range(), .select() | N/A (raw method calls) | N/A (raw method calls) | Fluent builder: filter(), sort(), fields(), page(), search(), nestedFields() |
 | Relationship navigation | include/select with nested relations | Nested select with foreign key joins | N/A | N/A | Bidirectional: parent->children (filter), child->parent (FK + getById) |
 | Single entry point | prisma.model.method() | supabase.from('table').method() | Separate client classes | Separate client classes | manager.objectName.method() -- Prisma-inspired, best-in-class pattern |

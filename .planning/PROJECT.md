@@ -17,12 +17,12 @@ An SDK Generator that consumes Liferay's Object Folder Definition JSON and gener
 ### Active
 
 - [ ] Parse Object Folder Definition JSON into a normalized IR
-- [ ] Parse Picklists JSON (optional) and link to fields via objectFieldSettings
+- [ ] Parse optional picklist JSON sources from a directory or glob pattern and link them to fields via objectFieldSettings
 - [ ] Validate input JSONs before parsing
-- [ ] Generate TypeScript entity types (Entity, CreateInput, UpdateInput) per object
-- [ ] Generate PicklistValue<K> with union types when picklist JSON is provided (fallback to string)
+- [ ] Generate TypeScript entity types (Entity, CreateInput, PutInput) per object
+- [ ] Generate PicklistValue<K> with union types when picklist sources are provided (fallback to string)
 - [ ] Generate common types (LiferayPage<T>, LiferayQueryParams, HttpClient interface)
-- [ ] Generate Repository classes with CRUD methods (list, getById, getByERC, create, update, patch, delete, deleteByERC)
+- [ ] Generate Repository classes with CRUD methods (list, getById, getByERC, create, put, patch, delete, deleteByERC)
 - [ ] Generate bidirectional relationship methods (parent→children via filter, child→parent via FK + getById)
 - [ ] Generate repositories for system objects that appear in the Object Folder JSON (e.g., User with its specific REST path)
 - [ ] Generate fluent QueryBuilder (filter, sort, fields, page, nestedFields, nestedFieldsDepth, search, aggregationTerms, .raw())
@@ -30,7 +30,7 @@ An SDK Generator that consumes Liferay's Object Folder Definition JSON and gener
 - [ ] Generate LiferayObjectManager as single entry point with typed repository properties
 - [ ] Generate typesOnly mode (only types/ directory, no repositories/manager/config)
 - [ ] Scope handling: siteId in global config, each repository applies or ignores based on object scope (site vs company)
-- [ ] CLI: `generate` command with --input, --output, --lang, --picklists, --types-only flags
+- [ ] CLI: `generate` command with --input, --output, --lang, --picklists, --types-only flags, where --picklists accepts a directory or glob pattern
 - [ ] CLI: `inspect` command (visualize objects, fields, relationships from JSON)
 - [ ] CLI: support liferay-sdk.config.json with targets[] for multi-target generation
 - [ ] CLI: objectFilter (include/exclude) per target
@@ -40,7 +40,7 @@ An SDK Generator that consumes Liferay's Object Folder Definition JSON and gener
 
 ### Out of Scope
 
-- Java generator — future milestone (Phase 2 in PRD)
+- Java generator — future milestone (Phase 3 in the current roadmap)
 - Watch mode / live re-generation — Phase 3
 - manyToMany relationships — Phase 3 (only oneToMany in current JSON)
 - Batch operations — Phase 3

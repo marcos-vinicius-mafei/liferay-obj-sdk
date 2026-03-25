@@ -11,7 +11,7 @@ The Liferay Object SDK Generator is a schema-driven code generation tool that fo
 
 The product's core value proposition is "One JSON in, fully-typed SDK out" with Prisma-quality DX: a single `LiferayObjectManager` entry point, a fluent QueryBuilder, bidirectional relationship navigation, and PicklistValue<K> union types unique to this generator. Every meaningful SDK in this space — Prisma, Supabase, Speakeasy, Stainless — ships all table-stakes features (typed CRUD, query builder, relationship navigation, structured errors, injectable HTTP client). Missing any of them makes the tool feel incomplete. The one clear differentiator beyond table stakes is the PicklistValue<K> typed union for Liferay's `{key, name}` picklist shape, which no existing generator handles correctly.
 
-The primary risks are all architectural and must be resolved in Phase 1: a leaky IR that bleeds Liferay JSON conventions into generators; non-deterministic output that produces noisy git diffs; generated TypeScript that fails to compile due to missing `.js` ESM extensions or circular imports; and the single-type anti-pattern (Entity only) instead of the required three-type pattern (Entity / CreateInput / UpdateInput). All 8 identified critical pitfalls are Phase 1 concerns — there are no "defer and fix later" escape hatches for foundational architecture. Getting the IR boundary right is the single highest-leverage decision in the project.
+The primary risks are all architectural and must be resolved in Phase 1: a leaky IR that bleeds Liferay JSON conventions into generators; non-deterministic output that produces noisy git diffs; generated TypeScript that fails to compile due to missing `.js` ESM extensions or circular imports; and the single-type anti-pattern (Entity only) instead of the required three-type pattern (Entity / CreateInput / PutInput). All 8 identified critical pitfalls are Phase 1 concerns — there are no "defer and fix later" escape hatches for foundational architecture. Getting the IR boundary right is the single highest-leverage decision in the project.
 
 ## Key Findings
 
@@ -35,8 +35,8 @@ The stack is ESM-first TypeScript 5.8 on Node 22 LTS. Node 20 reaches EOL in Apr
 Research against Prisma, Supabase, Speakeasy, Stainless, OpenAPI Generator, Fern, and liblab surfaces three clear tiers. Full feature matrix with dependency graph in `.planning/research/FEATURES.md`.
 
 **Must have (table stakes) — all P1:**
-- Full type safety: Entity, CreateInput, UpdateInput per object (three distinct types, not one)
-- CRUD methods: list, getById, getByERC, create, update, patch, delete, deleteByERC
+- Full type safety: Entity, CreateInput, PutInput per object (three distinct types, not one)
+- CRUD methods: list, getById, getByERC, create, put, patch, delete, deleteByERC
 - Fluent QueryBuilder: filter(), sort(), fields(), page(), search(), nestedFields(), .raw()
 - Bidirectional relationship navigation (parent->children, child->parent)
 - LiferayObjectManager single entry point (Prisma-style `manager.tickets.list()`)
@@ -100,7 +100,7 @@ All 8 identified pitfalls must be addressed in Phase 1. The recovery costs for g
 
 3. **Generated code fails to compile** — Missing `.js` ESM extensions, circular imports between entity types and repositories, reserved word collisions in generated identifiers. Prevention: CI runs `tsc --noEmit --strict` on generated output from the object folder fixture from day one. Use `import type` for all entity cross-references. Generate `.js` extensions unconditionally. Maintain a reserved word blocklist.
 
-4. **Single type instead of three-type pattern** — Reusing one Entity type for create/update/patch; `Partial<Entity>` for patch breaks create validation. Prevention: generate Entity (full response, system fields included), CreateInput (required fields mandatory, system fields omitted), UpdateInput (all fields optional for PATCH semantics) from the first generated entity.
+4. **Single type instead of three-type pattern** — Reusing one Entity type for create/put/patch; `Partial<Entity>` for patch breaks create validation. Prevention: generate Entity (full response, system fields included), CreateInput (required fields mandatory, system fields omitted), PutInput (full replacement payload, system fields omitted), and derive patch payloads as `Partial<PutInput>`.
 
 5. **System vs custom object asymmetry** — System objects (User) have different REST paths than custom objects. Prevention: IR stores `kind: 'custom' | 'system'` and `restContextPath` as-is from JSON. Never derive URLs from naming conventions. Test the system object path explicitly in the fixture data.
 
@@ -118,13 +118,13 @@ The architecture creates a natural phase structure with clear dependency orderin
 
 **Rationale:** The IR schema is the highest-leverage architectural decision — both parser and all generators depend on it. All 8 critical pitfalls must be prevented here. The emitter-per-concern pattern and FileMap architecture must be established before the first generator function. Getting this right means Phase 2, 3, and 4 are incremental additions; getting it wrong means rewriting generators.
 
-**Delivers:** A complete end-to-end generation pipeline for TypeScript. Running `npx liferay-sdk generate` produces Entity/CreateInput/UpdateInput types, CRUD repositories with relationship methods, QueryBuilder, HttpClient config, and LiferayObjectManager. The object folder fixture generates code that compiles with `tsc --noEmit --strict`.
+**Delivers:** A complete end-to-end generation pipeline for TypeScript. Running `npx liferay-sdk generate` produces Entity/CreateInput/PutInput types, CRUD repositories with relationship methods, QueryBuilder, HttpClient config, and LiferayObjectManager. The object folder fixture generates code that compiles with `tsc --noEmit --strict`.
 
 **Addresses (all P1 features from FEATURES.md):**
 - Parser + IR + Input Validation
-- TypeScript Type Generation (Entity, CreateInput, UpdateInput per object)
+- TypeScript Type Generation (Entity, CreateInput, PutInput per object)
 - PicklistValue<K> Union Types with picklist JSON linking and warning on mismatch
-- Repository CRUD Generation (all 8 methods: list, getById, getByERC, create, update, patch, delete, deleteByERC)
+- Repository CRUD Generation (all 8 methods: list, getById, getByERC, create, put, patch, delete, deleteByERC)
 - Relationship Methods (bidirectional: parent->children and child->parent)
 - QueryBuilder Generation (filter, sort, fields, page, search, nestedFields, .raw())
 - HttpClient interface + createFetchClient()
@@ -191,7 +191,7 @@ The architecture creates a natural phase structure with clear dependency orderin
 
 **Addresses (P4 features from FEATURES.md):**
 - Batch operations (separate `.batch` namespace, different error semantics for partial failures)
-- Direct Liferay API introspection (fetch schema from running instance — Phase 4 explicitly in PRD out-of-scope for v1)
+- Direct Liferay API introspection (fetch schema from a running instance — explicitly out of scope for v1 and deferred to a future milestone)
 - Plugin system for custom generators (after real users reveal actual extension needs)
 - Python generator (third language target)
 

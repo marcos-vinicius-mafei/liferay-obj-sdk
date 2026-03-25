@@ -10,7 +10,7 @@ Requirements for initial release. Each maps to roadmap phases.
 ### Parser & IR
 
 - [ ] **PARSE-01**: Parse Object Folder Definition JSON into normalized IR with lookup maps (by ERC, by name)
-- [ ] **PARSE-02**: Parse Picklists JSON (optional) and link to fields via objectFieldSettings
+- [ ] **PARSE-02**: Parse optional picklist JSON sources from a directory or glob pattern and link them to fields via objectFieldSettings
 - [ ] **PARSE-03**: Validate input JSONs with clear error messages before parsing
 - [ ] **PARSE-04**: Normalize field businessTypes to internal FieldType enum
 - [ ] **PARSE-05**: Sort all collections in IR for deterministic output
@@ -22,8 +22,8 @@ Requirements for initial release. Each maps to roadmap phases.
 
 - [ ] **TYPE-01**: Generate Entity interface per object with all fields correctly typed
 - [ ] **TYPE-02**: Generate CreateInput interface per object (required fields only, no system fields)
-- [ ] **TYPE-03**: Generate UpdateInput interface per object (all fields optional)
-- [ ] **TYPE-04**: Generate PicklistValue<K> type with union types from picklist JSON (fallback to string when no picklist provided)
+- [ ] **TYPE-03**: Generate PutInput interface per object for full-replacement payloads (no system fields)
+- [ ] **TYPE-04**: Generate PicklistValue<K> type with union types from picklist sources (fallback to string when no picklist data is provided)
 - [ ] **TYPE-05**: Generate common types: LiferayPage<T>, LiferayQueryParams, HttpClient interface
 - [ ] **TYPE-06**: Support types-only mode (--types-only) that generates only types/ directory
 - [ ] **TYPE-07**: Generate JSDoc comments on all generated types and fields
@@ -35,8 +35,8 @@ Requirements for initial release. Each maps to roadmap phases.
 - [ ] **REPO-02**: Generate getById(id) method returning entity type
 - [ ] **REPO-03**: Generate getByERC(erc) method returning entity type
 - [ ] **REPO-04**: Generate create(input) method accepting CreateInput type
-- [ ] **REPO-05**: Generate update(id, input) method accepting UpdateInput type (PUT)
-- [ ] **REPO-06**: Generate patch(id, input) method accepting Partial<UpdateInput> (PATCH)
+- [ ] **REPO-05**: Generate put(id, input) method accepting PutInput type (PUT)
+- [ ] **REPO-06**: Generate patch(id, input) method accepting Partial<PutInput> (PATCH)
 - [ ] **REPO-07**: Generate delete(id) and deleteByERC(erc) methods
 - [ ] **REPO-08**: Generate parent→children relationship methods via filter on child endpoint
 - [ ] **REPO-09**: Generate child→parent relationship methods via FK field + getById on parent
@@ -65,7 +65,7 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### CLI
 
-- [ ] **CLI-01**: generate command with --input, --output, --lang, --picklists, --types-only flags
+- [ ] **CLI-01**: generate command with --input, --output, --lang, --picklists, --types-only flags, where --picklists accepts a directory or glob pattern
 - [ ] **CLI-02**: Support liferay-sdk.config.json with targets[] for multi-target generation
 - [ ] **CLI-03**: Object filter (include/exclude by object name) per target in config
 - [ ] **CLI-04**: inspect command that visualizes objects, fields, and relationships from JSON
@@ -74,7 +74,7 @@ Requirements for initial release. Each maps to roadmap phases.
 ### Testing & Quality
 
 - [ ] **TEST-01**: Unit tests for parser with a real object folder JSON fixture
-- [ ] **TEST-02**: Unit tests for picklist parser with a real picklists JSON fixture
+- [ ] **TEST-02**: Unit tests for the picklist parser with real picklist fixtures loaded from multiple JSON files via directory or glob input
 - [ ] **TEST-03**: Unit tests for TypeScript generator validating output correctness
 - [ ] **TEST-04**: Generated SDK compiles under tsc --noEmit --strict
 - [ ] **TEST-05**: Generated code is deterministic (same input always produces identical output)

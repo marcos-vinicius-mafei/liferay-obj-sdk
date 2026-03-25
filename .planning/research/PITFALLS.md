@@ -152,17 +152,18 @@ Phase 1 (Generator + CI). The "generate and compile" test must exist from the ve
 
 ---
 
-### Pitfall 7: Mishandling the Create vs Update vs Patch Input Type Distinction
+### Pitfall 7: Mishandling the Create vs Put vs Patch Input Type Distinction
 
 **What goes wrong:**
-The generator produces a single entity type and reuses it for both creation and update operations. But Liferay's API has different required fields for each: `create` requires all mandatory fields, `update` (PUT) replaces the entire entity, and `patch` (PATCH) accepts partial updates. Using the same type means either: (a) create allows missing required fields (runtime 400 errors), or (b) patch requires all fields (defeating the purpose of PATCH).
+The generator produces a single entity type and reuses it for creation, full replacement, and partial updates. But Liferay's API has different expectations for each: `create` requires all mandatory fields, `put` (PUT) replaces the entire entity, and `patch` (PATCH) accepts partial updates. Using the same type means either: (a) create allows missing required fields (runtime 400 errors), or (b) patch requires all fields (defeating the purpose of PATCH).
 
 **Why it happens:**
-Generating three separate types per entity (Entity, CreateInput, UpdateInput) feels like over-engineering at first. The differences are subtle -- mostly `optional` vs `required` modifiers on the same fields. Developers think "I'll just use `Partial<Entity>`" which breaks create validation.
+Generating three separate types per entity (Entity, CreateInput, PutInput) feels like over-engineering at first. The differences are subtle until write semantics diverge. Developers think "I'll just use `Partial<Entity>`" which breaks create validation and blurs PUT vs PATCH semantics.
 
 **How to avoid:**
-- Generate three distinct types per entity as specified in the PRD: `Entity` (full response shape), `CreateInput` (required fields mandatory, system fields omitted), `UpdateInput` (all fields optional for PATCH semantics).
-- System-managed fields (`id`, `dateCreated`, `dateModified`, `creator`, `status`) must be present in `Entity` but absent from `CreateInput` and `UpdateInput`.
+- Generate three distinct types per entity as required by the current requirements and reference docs: `Entity` (full response shape), `CreateInput` (required fields mandatory, system fields omitted), `PutInput` (full replacement payload, system fields omitted).
+- System-managed fields (`id`, `dateCreated`, `dateModified`, `creator`, `status`) must be present in `Entity` but absent from `CreateInput` and `PutInput`.
+- `patch` payloads should be modeled as `Partial<PutInput>` so partial updates stay explicit in the API surface.
 - Relationship FK fields should be writable in `CreateInput` but read-only in the entity type (Liferay manages them after creation).
 - Test this by attempting to create an entity with a `CreateInput` that is missing a required field -- TypeScript should catch it at compile time.
 
@@ -270,7 +271,7 @@ Phase 1 (Repository generation). Scope handling is part of the core URL construc
 | System vs custom object asymmetry | MEDIUM | Add `kind` discriminator to IR, update URL construction in repositories. Risk: if URLs were hardcoded or derived from names, all generated URLs change. |
 | Picklist matching silently failing | LOW | Add warning output in parser. No generated code changes needed -- just better diagnostics. Budget 1-2 hours. |
 | Generated code does not compile | HIGH | Requires systematic audit of all generated output patterns. Fix imports, add type-only imports, handle reserved words. Each fix cascades through snapshots. |
-| Single type instead of Create/Update/Entity | MEDIUM | Add CreateInput and UpdateInput generation. Existing Entity type stays. Repository method signatures change, which breaks users' code. |
+| Single type instead of Create/Put/Entity | MEDIUM | Add CreateInput and PutInput generation. Existing Entity type stays. Repository method signatures change, which breaks users' code. |
 | Scope-unaware URLs | MEDIUM | Add scope to IR, update repository URL construction. All generated code changes. Integration tests needed against both scope types. |
 
 ## Pitfall-to-Phase Mapping
@@ -283,7 +284,7 @@ Phase 1 (Repository generation). Scope handling is part of the core URL construc
 | System vs custom object asymmetry | Phase 1 (Parser + Repository gen) | Object folder fixture tests cover User (system) object CRUD and relationship navigation |
 | Picklist matching fragility | Phase 1 (Parser) | Test with mismatched picklist JSON; verify warnings are emitted |
 | Generated code fails to compile | Phase 1 (CI/Testing) | CI runs `tsc --noEmit --strict` on generated output from the object folder fixture |
-| Create/Update/Entity type confusion | Phase 1 (Type generation) | CreateInput omits system fields; UpdateInput has all fields optional; compile test validates |
+| Create/Put/Entity type confusion | Phase 1 (Type generation) | CreateInput omits system fields; PutInput models full replacement payloads; patch uses `Partial<PutInput>`; compile test validates |
 | Scope-unaware URLs | Phase 1 (Repository generation) | Integration test verifies URL construction for both site-scoped and company-scoped objects |
 | Formatting inconsistency (debt) | Phase 1 or 2 | Generated code passes Prettier with default config; no whitespace diffs on re-generation |
 | nestedFields limitations | Phase 1 (Documentation) | JSDoc warnings on affected methods; README documents limitation |
